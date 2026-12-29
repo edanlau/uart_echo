@@ -1,0 +1,10 @@
+vivado/
+build/
+sim_build/
+.Xil/
+*.jou
+*.log
+*.str
+*.zip
+
+/uart_echo/
