@@ -20,7 +20,24 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module sync_2ff(
-
+module sync_2ff #(
+    parameter int WIDTH = 1,
+    parameter logic [WIDTH-1:0] INIT = '0
+)(
+    input logic                 clk,
+    input logic [WIDTH-1:0]     d,
+    output logic [WIDTH-1:0]    q
+    
     );
+    (* ASYNC_REG = "TRUE" *) logic [WIDTH-1:0] stage1 = INIT;
+    (* ASYNC_REG = "TRUE" *) logic [WIDTH-1:0] stage2 = INIT;
+    
+    always_ff @(posedge clk)
+begin
+    stage1 <= d;
+    stage2 <= stage1;
+end
+
+assign q = stage2;
+    
 endmodule
