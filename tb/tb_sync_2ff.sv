@@ -31,6 +31,9 @@ logic q1;
 logic [1:0] d2 = 2'b11;
 logic [1:0] q2;
 
+logic d2_one_ago [1:0];
+logic d2_two_ago [1:0];
+
 int n_errors = 0;
 
 always #5 clk = ~clk;
@@ -55,6 +58,7 @@ sync_2ff #(
         .q (q2)
  );
         
+//Test
 initial begin
     #1;
     if (q1 !== 1'b1) begin
@@ -94,6 +98,28 @@ initial begin
         $error("q2 should have changed to 2'b00 but got %b",q2);
         n_errors++;
     end
+
+
+    d2_one_ago = 2'b00;
+    d2_two_ago = 2'b00;
+
+    repeat (200) begin
+        @(negedge clk);
+        
+        //change the history variables
+        d2_two_ago = d2_one_ago;
+        d2_one_ago = d2;
+
+        //new random value for d2
+        d2 = $urandom;
+
+        //check if q2 equals d2_two_ago
+        if (q2 !== d2_two_ago) begin
+            $error("q2 should be %b but got %b",d2_two_ago, q2);
+            n_errors++;
+        end
+    end
+
 
     if (n_errors === 0) begin
         $display("passed");
