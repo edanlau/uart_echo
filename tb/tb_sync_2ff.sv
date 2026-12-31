@@ -58,12 +58,12 @@ sync_2ff #(
 initial begin
     #1;
     if (q1 !== 1'b1) begin
-    $error("q1 should be INIT (1'b1)",q1);
+    $error("q1 should be INIT (1'b1) but got %b",q1);
         n_errors++;
     end
     
     if (q2 !== 2'b00) begin
-        $error("q2 should be INIT (2'b00)",q2);
+        $error("q2 should be INIT (2'b00) but got %b",q2);
         n_errors++;
     end
     
