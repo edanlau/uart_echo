@@ -1,4 +1,3 @@
-
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
@@ -27,12 +26,14 @@ logic clk = 0;
 logic d1 = 0;
 logic q1;
 
+logic d1_one_ago;
+logic d1_two_ago;
 //For instance 2
 logic [1:0] d2 = 2'b11;
 logic [1:0] q2;
 
-logic d2_one_ago [1:0];
-logic d2_two_ago [1:0];
+logic [1:0] d2_one_ago;
+logic [1:0] d2_two_ago;
 
 int n_errors = 0;
 
@@ -99,20 +100,33 @@ initial begin
         n_errors++;
     end
 
-
+    d1_one_ago = 1'b1;
+    d1_two_ago = 1'b1;
+    
     d2_one_ago = 2'b00;
     d2_two_ago = 2'b00;
+    
+    
 
     repeat (200) begin
         @(negedge clk);
         
         //change the history variables
+        d1_two_ago = d1_one_ago;
+        d1_one_ago = d1;
+        
         d2_two_ago = d2_one_ago;
         d2_one_ago = d2;
 
         //new random value for d2
+        d1 = $urandom;
         d2 = $urandom;
 
+        //check if q1 equals d1_two_ago
+        if (q1 !== d1_two_ago) begin
+            $error("q1 should be %b but got %b",d1_two_ago, q1);
+            n_errors++;
+        end
         //check if q2 equals d2_two_ago
         if (q2 !== d2_two_ago) begin
             $error("q2 should be %b but got %b",d2_two_ago, q2);
