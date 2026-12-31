@@ -67,6 +67,34 @@ initial begin
         n_errors++;
     end
     
+    repeat (3) @(negedge clk); //wait 3 cycles, starting d values are now in q
+
+    // change d values
+    d1 = 1'b1;
+    d2 = 2'b00;
+
+    @(negedge clk); //wait one cycle to check for change
+    if (q1 !== 1'b0) begin
+        $error("q1 should still be 1'b0 but got %b",q1);
+        n_errors++;
+    end
+
+    if (q2 !== 2'b11) begin
+        $error("q2 should still be 2'b11 but got %b",q2);
+        n_errors++;
+    end
+
+    @(negedge clk); //wait another cycle (new values should now be in q)
+    if (q1 !== 1'b1) begin
+        $error("q1 should have changed to 1'b1 but got %b",q1);
+        n_errors++;
+    end
+
+    if (q2 !== 2'b00) begin
+        $error("q2 should have changed to 2'b00 but got %b",q2);
+        n_errors++;
+    end
+
     if (n_errors === 0) begin
         $display("passed");
     end
